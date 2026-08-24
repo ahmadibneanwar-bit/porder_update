@@ -1,0 +1,211 @@
+<main class="checkout-page">
+  <header class="checkout-heading">
+    <a routerLink="/menu" aria-label="Back to menu">‹</a>
+    <div><span>Secure checkout</span><h1>Complete your order</h1></div>
+  </header>
+
+  <div class="empty-checkout" *ngIf="!cart.items.length">
+    <div aria-hidden="true">🛍️</div>
+    <h2>Your cart is empty</h2>
+    <p>Add something delicious before continuing to checkout.</p>
+    <a routerLink="/menu">Browse menu</a>
+  </div>
+
+  <div class="checkout-layout" *ngIf="cart.items.length">
+    <form class="checkout-form" #checkoutForm="ngForm" (ngSubmit)="placeOrder(checkoutForm)" novalidate>
+      <header class="checkout-panel-heading">
+        <span aria-hidden="true">▤</span>
+        <h2>Order Summary</h2>
+      </header>
+      <p class="review-message">Review your order before placing it.</p>
+
+      <section class="price-overview">
+        <div class="subtotal-row"><span>Subtotal</span><strong>{{ cart.total }} NOK</strong></div>
+        <div class="subtotal-row delivery-fee-row" *ngIf="fulfilment === 'delivery'"><span>Delivery fee</span><strong>{{ deliveryFee }} NOK</strong></div>
+        <div class="promo-row">
+          <span class="promo-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 12.6 12.6 20a2 2 0 0 1-2.8 0L4 14.2V4h10.2L20 9.8a2 2 0 0 1 0 2.8Z"></path><circle cx="9" cy="9" r="1.5"></circle></svg>
+          </span>
+          <input type="text" name="promoCode" placeholder="Have a promo code?" [(ngModel)]="promoCode" />
+          <button type="button">Apply</button>
+        </div>
+        <div class="checkout-total"><strong>Total</strong><strong>{{ checkoutTotal }} NOK</strong></div>
+        <div class="pickup-estimate" *ngIf="fulfilment === 'pickup'">
+          <span><small>Estimated Pickup Time</small><strong>{{ confirmedPickupSlot }}</strong></span>
+          <button type="button" class="pickup-change-button" (click)="openPickupScheduler()" aria-label="Change pickup date and time">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4"></path></svg>
+            <span>Change</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="checkout-section">
+        <h2>Contact details</h2>
+        <div class="field-grid">
+          <label><span>Full Name <em>*</em></span><input type="text" name="customerName" autocomplete="name" placeholder="Full name" [(ngModel)]="customerName" #nameField="ngModel" required minlength="2" /><small class="field-error" *ngIf="nameField.touched && nameField.errors?.['required']">Full name is required.</small><small class="field-error" *ngIf="nameField.touched && nameField.errors?.['minlength']">Enter at least 2 characters.</small></label>
+          <label><span>Mobile Number <em>*</em></span>
+            <span class="checkout-phone">
+              <button type="button" class="checkout-country-code" (click)="toggleCountrySelector()" [attr.aria-expanded]="countrySelectorOpen" aria-label="Choose country code"><img [src]="flagUrl(selectedCountry.flag)" [alt]="selectedCountry.name + ' flag'" /><strong>{{ countryCode }}</strong><i aria-hidden="true"></i></button>
+              <input type="tel" name="customerPhone" autocomplete="tel-national" placeholder="Mobile number" [(ngModel)]="customerPhone" #phoneField="ngModel" required [pattern]="countryCode === '+47' ? '[0-9]{8}' : '[0-9 ]{7,15}'" [attr.maxlength]="countryCode === '+47' ? 8 : 15" inputmode="numeric" />
+              <span class="checkout-country-selector" *ngIf="countrySelectorOpen">
+                <span class="checkout-country-search"><i aria-hidden="true"></i><input type="search" name="checkoutCountrySearch" placeholder="Search country or code" [(ngModel)]="countrySearch" autocomplete="off" /></span>
+                <span class="checkout-country-list">
+                  <button *ngFor="let country of filteredCountries" type="button" (click)="selectCountry(country.code)"><img [src]="flagUrl(country.flag)" [alt]="country.name + ' flag'" /><strong>{{ country.name }}</strong><span>{{ country.code }}</span></button>
+                  <small *ngIf="!filteredCountries.length">No countries found</small>
+                </span>
+              </span>
+            </span><small class="field-error" *ngIf="phoneField.touched && phoneField.errors?.['required']">Mobile number is required.</small><small class="field-error" *ngIf="phoneField.touched && phoneField.errors?.['pattern']">{{ countryCode === '+47' ? 'Mobile number must contain exactly 8 digits.' : 'Enter a valid 7–15 digit mobile number.' }}</small>
+          </label>
+          <label class="wide"><span>Email Address <em>*</em></span><input type="email" name="customerEmail" autocomplete="email" placeholder="you@example.com" [(ngModel)]="customerEmail" #emailField="ngModel" required email /><small class="field-error" *ngIf="emailField.touched && emailField.errors?.['required']">Email address is required.</small><small class="field-error" *ngIf="emailField.touched && emailField.errors?.['email']">Enter a valid email address.</small></label>
+          <label class="wide"><span>Add Comment <small>(Optional)</small></span><textarea rows="5" name="orderComment" maxlength="300" placeholder="Any special instructions?" [(ngModel)]="orderComment"></textarea></label>
+        </div>
+      </section>
+
+      <section class="checkout-section" *ngIf="fulfilment === 'delivery'">
+        <h2>Delivery address <em>*</em></h2>
+        <input type="hidden" name="confirmedDeliveryLocation" [(ngModel)]="confirmedDeliveryLocation" required />
+        <button type="button" class="delivery-location-button" (click)="openDeliveryLocation()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          <span><strong>{{ confirmedDeliveryLocation ? 'Change delivery location' : 'Add your delivery location' }}</strong><small>{{ confirmedDeliveryLocation || 'Search and select your address on the map' }}</small></span>
+          <i aria-hidden="true">›</i>
+        </button>
+        <small class="field-error delivery-location-error" *ngIf="!confirmedDeliveryLocation">Please add and confirm your delivery location.</small>
+        <div class="confirmed-delivery-map" *ngIf="confirmedDeliveryLocation">
+          <iframe [src]="deliveryMapUrl" title="Confirmed delivery location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><strong>{{ confirmedDeliveryLocation }}</strong></span>
+        </div>
+        <div class="field-grid">
+          <label class="wide"><span>Delivery instructions <small>(Optional)</small></span><textarea rows="3" name="deliveryInstructions" maxlength="200" placeholder="Apartment, floor, door code, etc." [(ngModel)]="deliveryInstructions"></textarea></label>
+        </div>
+      </section>
+
+      <section class="checkout-section payment-section">
+        <h2>Payment Method <em>*</em></h2>
+        <div class="payment-options">
+          <label><input type="radio" name="payment" value="vipps" [(ngModel)]="paymentMethod" required /><strong>VIPPS</strong><img class="payment-icon vipps-icon" src="assets/images/Vipps.webp" alt="" /></label>
+          <label><input type="radio" name="payment" value="card" [(ngModel)]="paymentMethod" required /><strong>CARD</strong><span class="payment-icon emoji-icon" aria-hidden="true">💳</span></label>
+          <label><input type="radio" name="payment" value="cash" [(ngModel)]="paymentMethod" required /><strong>CASH</strong><span class="payment-icon emoji-icon" aria-hidden="true">💵</span></label>
+        </div>
+        <small class="field-error" *ngIf="checkoutForm.submitted && !paymentMethod">Select a payment method.</small>
+      </section>
+
+      <div class="checkout-action">
+        <button type="submit" [disabled]="checkoutForm.invalid || (fulfilment === 'delivery' && !confirmedDeliveryLocation) || placingOrder"><span class="order-loader" *ngIf="placingOrder" aria-hidden="true"></span>{{ placingOrder ? 'Placing order…' : 'Place Order' }}</button>
+        <p>By placing your order, you agree to the terms and conditions.</p>
+      </div>
+    </form>
+
+    <aside class="order-summary">
+      <h2>Your items</h2>
+      <div class="summary-items">
+        <article *ngFor="let item of cart.items">
+          <span class="summary-image" aria-hidden="true">{{ item.image }}</span>
+          <div>
+            <strong>{{ item.name }}</strong>
+            <small>{{ item.price }} NOK each</small>
+            <span class="checkout-quantity">
+              <button type="button" (click)="cart.decrease(item.id)" [attr.aria-label]="item.quantity === 1 ? 'Remove ' + item.name : 'Decrease ' + item.name + ' quantity'">
+                <svg *ngIf="item.quantity === 1; else checkoutMinus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
+                <ng-template #checkoutMinus><span aria-hidden="true">−</span></ng-template>
+              </button>
+              <strong>{{ item.quantity }}</strong>
+              <button type="button" (click)="cart.add(item)" [attr.aria-label]="'Add one ' + item.name">+</button>
+            </span>
+            <span class="item-instruction" *ngIf="editingInstructionId !== item.id">
+              <small *ngIf="item.instructions"><strong>Instruction:</strong> {{ item.instructions }}</small>
+              <button type="button" (click)="editInstruction(item.id, item.instructions)">{{ item.instructions ? 'Edit instruction' : '+ Add instruction' }}</button>
+            </span>
+            <span class="instruction-editor" *ngIf="editingInstructionId === item.id">
+              <textarea rows="2" maxlength="180" placeholder="Add special instructions" [(ngModel)]="instructionDraft"></textarea>
+              <span><button type="button" (click)="cancelInstructionEdit()">Cancel</button><button type="button" class="save" (click)="saveInstruction(item.id)">Save</button></span>
+            </span>
+          </div>
+          <strong>{{ item.quantity * item.price }} NOK</strong>
+        </article>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="page-loading-overlay" *ngIf="placingOrder" role="status" aria-live="polite">
+  <span class="page-loading-spinner" aria-hidden="true"></span>
+  <strong>Placing your order…</strong>
+</div>
+
+<div class="pickup-modal-backdrop" *ngIf="pickupModalOpen" (click)="closePickupScheduler()">
+  <section class="pickup-modal" role="dialog" aria-modal="true" aria-labelledby="pickup-modal-title" (click)="$event.stopPropagation()">
+    <header><div><small>Pick-up order</small><h2 id="pickup-modal-title">Choose date and time</h2></div><button type="button" (click)="closePickupScheduler()" aria-label="Close pickup scheduler">×</button></header>
+    <div class="pickup-modal-body">
+      <div class="pickup-fields">
+        <label>
+          <span>Date:</span>
+          <span class="pickup-date-control">
+            <button type="button" class="pickup-date-trigger" (click)="togglePickupDatePicker()" [attr.aria-expanded]="pickupDatePickerOpen">
+              <span>{{ pickupDateInputLabel }}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"></path></svg>
+            </button>
+            <span class="pickup-date-popover" *ngIf="pickupDatePickerOpen">
+              <span class="pickup-date-month"><button type="button" [disabled]="!canViewPreviousPickupMonth" (click)="changePickupMonth(-1)" aria-label="Previous month">‹</button><strong>{{ pickupMonthLabel }}</strong><button type="button" (click)="changePickupMonth(1)" aria-label="Next month">›</button></span>
+              <span class="pickup-calendar-grid pickup-weekdays"><span *ngFor="let day of pickupWeekDays">{{ day }}</span></span>
+              <span class="pickup-calendar-grid pickup-days">
+                <ng-container *ngFor="let date of pickupCalendarDays">
+                  <span *ngIf="!date"></span>
+                  <button *ngIf="date" type="button" [disabled]="isPastPickupDate(date)" [class.selected]="isSelectedPickupDate(date)" (click)="selectPickupDate(date)">{{ date.getDate() }}</button>
+                </ng-container>
+              </span>
+            </span>
+          </span>
+        </label>
+        <label>
+          <span>Time:</span>
+          <span class="pickup-date-control">
+            <button type="button" class="pickup-date-trigger" (click)="togglePickupTimePicker()" [attr.aria-expanded]="pickupTimePickerOpen">
+              <span>{{ pickupTimeInputLabel }}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            </button>
+            <span class="pickup-time-popover" *ngIf="pickupTimePickerOpen">
+              <span class="pickup-time-heading"><small>Selected time</small><strong>{{ pickupTimeInputLabel }}</strong></span>
+              <span class="pickup-time-columns">
+                <span><small>Hour (00–23)</small><span class="pickup-time-scroll"><button *ngFor="let hour of pickupHours" type="button" [class.selected]="selectedPickupHour === hour" (click)="selectedPickupHour = hour; updatePickupTime()">{{ hour | number:'2.0-0' }}</button></span></span>
+                <i aria-hidden="true">:</i>
+                <span><small>Minute</small><span class="pickup-time-scroll"><button *ngFor="let minute of pickupMinutes" type="button" [class.selected]="selectedPickupMinute === minute" (click)="selectedPickupMinute = minute; updatePickupTime()">{{ minute | number:'2.0-0' }}</button></span></span>
+              </span>
+              <button type="button" class="pickup-time-done" (click)="pickupTimePickerOpen = false">Done</button>
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+    <footer><button type="button" class="cancel" (click)="closePickupScheduler()">Cancel</button><button type="button" class="confirm" (click)="confirmPickupSlot()">Confirm pickup time</button></footer>
+  </section>
+</div>
+
+<div class="delivery-location-backdrop" *ngIf="deliveryLocationModalOpen" (click)="closeDeliveryLocation()">
+  <section class="delivery-location-modal" role="dialog" aria-modal="true" aria-labelledby="delivery-location-title" (click)="$event.stopPropagation()">
+    <header>
+      <div><small>Delivery order</small><h2 id="delivery-location-title">Choose delivery location</h2></div>
+      <button type="button" (click)="closeDeliveryLocation()" aria-label="Close delivery location">×</button>
+    </header>
+    <div class="delivery-location-body">
+      <div class="delivery-location-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+        <input type="search" name="deliveryLocationSearch" placeholder="Search street, city or postal code" [(ngModel)]="deliveryLocationSearch" (ngModelChange)="queueDeliveryLocationSuggestions()" (keydown.enter)="$event.preventDefault(); searchDeliveryLocation()" autocomplete="street-address" />
+        <button type="button" (click)="searchDeliveryLocation()">Search</button>
+      </div>
+      <div class="delivery-location-suggestions" *ngIf="deliveryLocationSuggestions.length || deliveryLocationSearching">
+        <span class="delivery-location-loading" *ngIf="deliveryLocationSearching">Searching locations…</span>
+        <button type="button" *ngFor="let suggestion of deliveryLocationSuggestions" (click)="selectDeliveryLocationSuggestion(suggestion)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          <span>{{ suggestion.display_name }}</span>
+        </button>
+      </div>
+      <button type="button" class="delivery-location-result" *ngIf="selectedDeliveryLocation" [class.selected]="selectedDeliveryLocation">
+        <span class="location-pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+        <span><strong>{{ selectedDeliveryLocation }}</strong><small>Selected delivery location</small></span>
+        <span class="location-check" aria-hidden="true">✓</span>
+      </button>
+      <div class="delivery-map"><iframe [src]="deliveryMapUrl" title="Delivery location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><span class="delivery-map-label" *ngIf="!selectedDeliveryLocation">Search for an address to position the map</span></div>
+    </div>
+    <footer><button type="button" class="cancel" (click)="closeDeliveryLocation()">Cancel</button><button type="button" class="confirm" [disabled]="!selectedDeliveryLocation" (click)="confirmDeliveryLocation()">Confirm location</button></footer>
+  </section>
+</div>

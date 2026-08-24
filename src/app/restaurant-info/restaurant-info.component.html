@@ -1,0 +1,124 @@
+<section class="restaurant-info" aria-labelledby="restaurant-name">
+  <div class="restaurant-container">
+    <div class="restaurant-summary">
+      <img
+        class="restaurant-image"
+        src="assets/images/bosu-restaurant.svg"
+        alt="Colourful drinks and food from Foodcave Norway"
+      />
+
+      <div class="restaurant-details">
+        <h1 id="restaurant-name">Foodcave Norway</h1>
+        <p class="restaurant-slogan">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10a8 6 0 0 1 16 0H4Z"></path>
+            <path d="M3 14h18M5 14l2 2 3-2 3 2 3-2 2 2 2-2M5 18h14a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3Z"></path>
+          </svg>
+          <span>Where every bite tells a story.</span>
+        </p>
+
+        <address class="restaurant-address">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+          <span>Batterigata 3, 9950 Vardø, Norway</span>
+        </address>
+
+        <div class="service-details" aria-label="Restaurant service details">
+          <span class="service-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="7" cy="17" r="3"></circle>
+              <circle cx="17" cy="17" r="3"></circle>
+              <path d="M7 17 10 9h4l3 8M9 12h7M8 7h3"></path>
+            </svg>
+            64 NOK delivery
+          </span>
+
+          <i>•</i>
+
+          <span class="service-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 8h14l1 12H4L5 8ZM8 8a4 4 0 0 1 8 0"></path>
+            </svg>
+            Min. order 150 NOK
+          </span>
+
+        </div>
+
+        <div class="restaurant-actions">
+          <div class="secondary-actions">
+            <button type="button" class="text-action more-info-action" (click)="openInfo()">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v6M12 7.5h.01"></path>
+              </svg>
+              <strong>More info</strong>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div
+  class="info-backdrop"
+  *ngIf="isInfoOpen || isInfoClosing"
+  [class.is-closing]="isInfoClosing"
+  (click)="closeInfo()"
+>
+  <section
+    class="info-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="restaurant-info-title"
+    (click)="$event.stopPropagation()"
+  >
+    <button type="button" class="info-close" (click)="closeInfo()" aria-label="Close restaurant information">×</button>
+
+    <div class="info-scroll">
+      <h2 id="restaurant-info-title">General Information</h2>
+
+      <section class="info-section" aria-labelledby="opening-hours-title">
+        <h3 id="opening-hours-title">Opening Hours</h3>
+        <dl class="opening-hours">
+          <div><dt>Mandag</dt><dd>11:00 - 02:00</dd></div>
+          <div><dt>Tirsdag</dt><dd>11:00 - 02:00</dd></div>
+          <div><dt>Onsdag</dt><dd>11:00 - 02:00</dd></div>
+          <div><dt>Torsdag</dt><dd>11:00 - 02:00</dd></div>
+          <div><dt>Fredag</dt><dd>11:00 - 02:00</dd></div>
+          <div><dt>Lørdag</dt><dd>11:00 - 02:00</dd></div>
+          <div><dt>Søndag</dt><dd>11:00 - 02:00</dd></div>
+        </dl>
+      </section>
+
+      <section class="info-section" aria-labelledby="contact-title">
+        <h3 id="contact-title">Contact Number</h3>
+        <a class="contact-number" href="tel:925893765">925893765</a>
+      </section>
+
+      <section class="info-section" aria-labelledby="privacy-title">
+        <h3 id="privacy-title">Privacy</h3>
+        <nav class="privacy-links" aria-label="Privacy links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms and Conditions</a>
+        </nav>
+      </section>
+
+      <section class="info-section location-section" aria-labelledby="location-title">
+        <h3 id="location-title">Location</h3>
+        <address>Batterigata 3, 9950 Vardø, Norway</address>
+        <iframe
+          class="live-map"
+          title="Map showing Batterigata 3, 9950 Vardø, Norway"
+          src="https://www.google.com/maps?q=Batterigata%203%2C%209950%20Vard%C3%B8%2C%20Norway&amp;output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </section>
+    </div>
+  </section>
+</div>

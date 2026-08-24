@@ -1,0 +1,34 @@
+<main class="legal-page">
+  <header class="legal-heading">
+    <a routerLink="/menu" aria-label="Back to menu">‹</a>
+    <div><span>Finora Norway</span><h1>{{ type === 'privacy' ? 'Privacy Policy' : 'Terms and Conditions' }}</h1><p>Last updated: 24 August 2026</p></div>
+  </header>
+
+  <article class="legal-card" *ngIf="type === 'privacy'; else termsContent">
+    <section><h2>1. About this policy</h2><p>This Privacy Policy explains how Finora collects, uses, stores, and protects personal information when you browse our website, place an order, arrange pick-up, request delivery, or reserve a table.</p></section>
+    <section><h2>2. Information we collect</h2><p>We may collect your name, email address, telephone number, delivery address, order details, booking details, dietary instructions, comments, selected location, payment method, and technical information such as browser type and device information.</p></section>
+    <section><h2>3. How we use your information</h2><p>We use personal information to process and deliver orders, prepare pick-up orders, manage table reservations, communicate order updates, provide customer support, prevent misuse, improve our service, and comply with legal and accounting requirements.</p></section>
+    <section><h2>4. Location information</h2><p>When you search for a delivery address, map and location providers may process the search terms you enter. We use the confirmed address only to fulfil your delivery and provide relevant delivery information.</p></section>
+    <section><h2>5. Payments</h2><p>Payment information may be processed by the selected payment provider. Finora does not store complete card numbers or payment security codes. We retain only the payment method and transaction information needed to confirm and manage your order.</p></section>
+    <section><h2>6. Cookies and local storage</h2><p>We may use essential browser storage to keep products in your cart, preserve order preferences, and maintain necessary website functionality. You can clear this information through your browser settings, although doing so may remove saved cart contents.</p></section>
+    <section><h2>7. Sharing information</h2><p>We share information only when needed with payment providers, map and location services, delivery partners, technology providers, professional advisers, or public authorities where required by law. We do not sell your personal information.</p></section>
+    <section><h2>8. Data retention and security</h2><p>We retain personal information only for as long as necessary for order fulfilment, customer support, dispute handling, accounting, and legal obligations. We use reasonable administrative and technical measures to protect information from unauthorised access, alteration, or loss.</p></section>
+    <section><h2>9. Your rights</h2><p>Subject to applicable law, you may request access to, correction of, deletion of, or restriction of your personal information. You may also object to certain processing or request a portable copy of information you provided.</p></section>
+    <section><h2>10. Contact</h2><p>For privacy questions or requests, contact Finora through the restaurant contact details displayed on this website. We may need to verify your identity before completing a request.</p></section>
+  </article>
+
+  <ng-template #termsContent><article class="legal-card">
+    <section><h2>1. Acceptance of terms</h2><p>By using the Finora website, placing an order, or making a table reservation, you agree to these Terms and Conditions. If you do not agree, please do not use the ordering or booking services.</p></section>
+    <section><h2>2. Orders</h2><p>Orders are subject to restaurant availability and acceptance. An on-screen confirmation acknowledges that we received your request. We may contact you if an item is unavailable, information is incomplete, or an order cannot be fulfilled.</p></section>
+    <section><h2>3. Delivery and pick-up</h2><p>You are responsible for providing complete and accurate contact and delivery information. Delivery and preparation times are estimates and may change because of order volume, traffic, weather, availability, or other circumstances outside our reasonable control.</p></section>
+    <section><h2>4. Prices and fees</h2><p>Prices are shown in Norwegian kroner and include applicable VAT unless stated otherwise. Delivery fees, discounts, and the final total are displayed during checkout before you place the order. We may correct obvious pricing or technical errors before accepting an order.</p></section>
+    <section><h2>5. Promotions and discount codes</h2><p>Promotions may have eligibility rules, minimum values, expiry dates, or restrictions. Unless stated otherwise, discount codes cannot be combined, exchanged for cash, or applied after an order has been placed.</p></section>
+    <section><h2>6. Payments</h2><p>You must use a valid payment method that you are authorised to use. Payment may be processed by a third-party provider under its own terms. An order may be declined or cancelled if payment cannot be authorised.</p></section>
+    <section><h2>7. Cancellations and refunds</h2><p>Contact the restaurant immediately if you need to cancel or change an order. Because food preparation may begin promptly, cancellation may not be possible after acceptance. Approved refunds are returned through the original payment method and may take several business days.</p></section>
+    <section><h2>8. Table reservations</h2><p>Reservations depend on availability. Please arrive at the confirmed time and notify us about changes to party size or arrival time. We may release a table after a reasonable delay or contact you if operational circumstances require an adjustment.</p></section>
+    <section><h2>9. Allergies and dietary requirements</h2><p>Tell us about allergies before placing an order or reservation. Although we take reasonable care, our kitchen handles multiple allergens and cannot guarantee that any item is completely free from traces or cross-contact.</p></section>
+    <section><h2>10. Acceptable use</h2><p>You must not misuse the website, attempt unauthorised access, submit fraudulent orders, interfere with functionality, or use automated tools in a way that disrupts the service.</p></section>
+    <section><h2>11. Liability</h2><p>Nothing in these terms excludes rights or liability that cannot legally be excluded. To the extent permitted by law, Finora is not responsible for indirect loss or for delays caused by events outside our reasonable control.</p></section>
+    <section><h2>12. Changes and contact</h2><p>We may update these terms when our services or legal requirements change. The latest version will be published here. For questions, contact Finora through the restaurant contact details displayed on this website.</p></section>
+  </article></ng-template>
+</main>

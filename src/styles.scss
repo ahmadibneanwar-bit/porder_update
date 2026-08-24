@@ -1,0 +1,85 @@
+@import "app/menu-page/menu-page.component";
+@import "app/cart-page/cart-page.component";
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: "Baloo 2", Arial, sans-serif;
+  background: #f4f6f8;
+  color: #212121;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+app-footer footer {
+  background: #1e88e5;
+  color: white;
+  padding: 1rem 1.5rem;
+}
+
+.main-content {
+  padding: 0;
+}
+
+.page-loading-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(255, 255, 255, .9);
+  color: #17201d;
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.page-loading-overlay strong {
+  font-size: 1rem;
+}
+
+.page-loading-spinner {
+  width: 52px;
+  height: 52px;
+  border: 5px solid #f6e4bb;
+  border-top-color: #f1ad1a;
+  border-radius: 50%;
+  animation: page-loading-spin .75s linear infinite;
+}
+
+@keyframes page-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+.menu-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.menu-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 16px rgba(0,0,0,0.08);
+  padding: 1rem;
+}

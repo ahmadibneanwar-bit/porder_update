@@ -1,0 +1,34 @@
+<main class="order-detail-page">
+  <ng-container *ngIf="order as placedOrder; else noOrder">
+    <section class="order-receipt">
+      <header class="receipt-brand"><span class="brand-badge">f</span><strong>Finora Norway</strong></header>
+      <section class="payment-complete"><span aria-hidden="true">✓</span><div><strong>{{ placedOrder.fulfilment === 'table-booking' ? 'Table Booking Confirmed' : 'Payment Complete' }}</strong><small>{{ placedOrder.fulfilment === 'table-booking' ? 'Your table reservation was placed successfully' : 'Your payment was processed successfully' }}</small></div></section>
+      <section class="order-number-card"><span class="detail-icon" aria-hidden="true">▤</span><div><small>Order Number</small><strong>{{ placedOrder.orderNumber }}</strong><span>{{ placedOrder.placedAt | date:'d MMM y, h:mm a' }}</span></div></section>
+      <div class="order-facts">
+        <section><span class="detail-icon" aria-hidden="true">♙</span><div><small>Customer</small><strong>{{ placedOrder.customer.name }}</strong></div></section>
+        <section><span class="detail-icon" aria-hidden="true">▢</span><div><small>Order Type</small><strong>{{ orderTypeLabel }}</strong></div></section>
+        <section><span class="detail-icon" aria-hidden="true">▣</span><div><small>Payment Method</small><strong>{{ placedOrder.paymentMethod | uppercase }}</strong></div></section>
+        <section><span class="detail-icon" aria-hidden="true">✓</span><div><small>{{ placedOrder.fulfilment === 'table-booking' ? 'Booking Status' : 'Order Status' }}</small><strong>{{ placedOrder.fulfilment === 'table-booking' ? 'Booking confirmed' : 'Order completed' }}</strong></div></section>
+      </div>
+      <section class="fulfilment-detail">
+        <span class="detail-icon" aria-hidden="true">⌖</span>
+        <div *ngIf="placedOrder.fulfilment === 'delivery'"><small>Delivery location</small><strong>{{ placedOrder.deliveryLocation }}</strong><span *ngIf="placedOrder.deliveryInstructions">{{ placedOrder.deliveryInstructions }}</span></div>
+        <div *ngIf="placedOrder.fulfilment === 'pickup'"><small>Pick-up date and time</small><strong>{{ placedOrder.pickupSlot }}</strong></div>
+        <div *ngIf="placedOrder.fulfilment === 'table-booking' && placedOrder.bookingDetails as booking"><small>Reservation date and time</small><strong>{{ booking.date | date:'d MMMM y' }} at {{ booking.time }}</strong><span>{{ booking.persons }} {{ booking.persons === 1 ? 'person' : 'people' }}</span></div>
+      </section>
+      <section class="ordered-items" *ngIf="placedOrder.fulfilment !== 'table-booking'">
+        <header><strong><span aria-hidden="true">☷</span> Ordered items</strong><small>{{ itemCount }} {{ itemCount === 1 ? 'item' : 'items' }}</small></header>
+        <article *ngFor="let item of placedOrder.items"><span>{{ item.quantity }}×</span><div><strong>{{ item.name }}</strong><small *ngIf="item.description">{{ item.description }}</small><small *ngIf="item.instructions">Instruction: {{ item.instructions }}</small></div><strong>{{ item.price * item.quantity }} NOK</strong></article>
+      </section>
+      <section class="receipt-totals" *ngIf="placedOrder.fulfilment !== 'table-booking'">
+        <span><small>Subtotal</small><strong>{{ placedOrder.subtotal }} NOK</strong></span>
+        <span *ngIf="placedOrder.fulfilment === 'delivery'"><small>Delivery fee</small><strong>{{ placedOrder.deliveryFee }} NOK</strong></span>
+        <span class="receipt-total"><b>Total</b><strong>{{ placedOrder.total }} NOK</strong></span>
+      </section>
+      <section class="customer-note" *ngIf="placedOrder.comment"><small>Order comment</small><p>{{ placedOrder.comment }}</p></section>
+      <section class="customer-contact"><span>{{ placedOrder.customer.phone }}</span><span>{{ placedOrder.customer.email }}</span></section>
+      <a class="browse-menu" routerLink="/menu" [queryParams]="menuQueryParams">Browse menu <span aria-hidden="true">→</span></a>
+    </section>
+  </ng-container>
+  <ng-template #noOrder><section class="no-order"><h1>No order details found</h1><p>Place an order to see its details here.</p><a routerLink="/menu">Browse menu</a></section></ng-template>
+</main>

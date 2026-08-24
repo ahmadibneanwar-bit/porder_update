@@ -1,0 +1,159 @@
+<section class="menu-page" id="menu">
+  <div #categoryToolbar class="category-toolbar">
+    <label class="menu-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+      <span class="sr-only">Search in menu</span>
+      <input type="search" placeholder="Search in menu" [(ngModel)]="searchQuery" />
+    </label>
+    <div class="category-navigation">
+      <button *ngIf="canScrollLeft" class="scroll-button left" type="button" (click)="scrollCategories(-1)" aria-label="Scroll categories left"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"></path></svg></button>
+      <nav #categoryScroller class="category-scroller" aria-label="Menu categories" (scroll)="updateScrollButtons()">
+        <button *ngFor="let category of categories" type="button" [attr.data-category-id]="category.id" [class.active]="activeCategory === category.id" (click)="goToCategory(category.id)">{{ category.name }} <span>({{ category.items.length }})</span></button>
+      </nav>
+      <button *ngIf="canScrollRight" class="scroll-button right" type="button" (click)="scrollCategories(1)" aria-label="Scroll categories right"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></svg></button>
+    </div>
+  </div>
+
+  <div class="menu-layout">
+    <main class="menu-content">
+      <ng-container *ngIf="visibleCategories.length; else noResults">
+        <section *ngFor="let category of visibleCategories" class="menu-section" [id]="'category-' + category.id">
+          <h2>{{ category.name }}</h2>
+          <div class="item-list">
+            <article class="item-card" *ngFor="let item of category.items" role="button" tabindex="0" (click)="openItem(item)" (keydown.enter)="openItem(item)" (keydown.space)="$event.preventDefault(); openItem(item)">
+              <div class="item-copy"><h3>{{ item.name }}</h3><strong>from {{ item.price }} NOK</strong><p>{{ item.description }}</p></div>
+              <div class="item-visual" aria-hidden="true">{{ item.image }}</div>
+              <button
+                type="button"
+                class="add-button"
+                [class.has-count]="cart.quantityFor(item.id) > 0"
+                [class.just-added]="animatingItemId === item.id"
+                (click)="$event.stopPropagation(); openItem(item)"
+                [attr.aria-label]="'Add ' + item.name + ' to cart. Current quantity ' + cart.quantityFor(item.id)"
+              >{{ cart.quantityFor(item.id) || '+' }}</button>
+            </article>
+          </div>
+        </section>
+      </ng-container>
+      <ng-template #noResults><div class="no-results"><h2>No dishes found</h2><p>Try another search term.</p></div></ng-template>
+    </main>
+
+    <aside class="order-cart" aria-labelledby="order-cart-title">
+      <div class="fulfilment-tabs" role="group" aria-label="Order type">
+        <button type="button" [class.active]="fulfilment === 'delivery'" (click)="selectFulfilment('delivery')"><strong>Delivery</strong></button>
+        <button type="button" [class.active]="fulfilment === 'pickup'" (click)="selectFulfilment('pickup')"><strong>Pick-up</strong></button>
+        <button type="button" [class.active]="fulfilment === 'table-booking'" (click)="selectFulfilment('table-booking')"><strong>Table Booking</strong></button>
+      </div>
+      <h2 id="order-cart-title" class="sr-only">Your cart</h2>
+      <div class="cart-empty" *ngIf="!cart.items.length"><div class="empty-icon" aria-hidden="true">🛍️</div><strong>Hungry?</strong><p>You haven't added anything<br />to your cart!</p></div>
+      <div class="cart-lines" *ngIf="cart.items.length">
+        <h3>Your items</h3>
+        <article *ngFor="let line of cart.items" class="cart-line">
+          <div class="cart-line-main">
+            <div class="cart-item-thumb" aria-hidden="true">{{ line.image }}</div>
+            <div class="cart-item-copy"><strong>{{ line.name }}</strong><span>{{ line.description }}</span><span class="cart-item-instruction" *ngIf="line.instructions"><strong>Instruction:</strong> {{ line.instructions }}</span></div>
+          </div>
+          <div class="cart-line-actions">
+            <strong>{{ line.price * line.quantity }} NOK</strong>
+            <div class="quantity-control">
+              <button type="button" class="remove-item" (click)="cart.decrease(line.id)" [attr.aria-label]="line.quantity === 1 ? 'Remove ' + line.name : 'Decrease ' + line.name + ' quantity'">
+                <svg *ngIf="line.quantity === 1; else minusIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
+                <ng-template #minusIcon><span aria-hidden="true">−</span></ng-template>
+              </button>
+              <span>{{ line.quantity }}</span>
+              <button type="button" class="increase-item" (click)="cart.add(line)" [attr.aria-label]="'Add one ' + line.name">+</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total"><span>Total <small>(incl. VAT)</small></span><strong>{{ cart.total }} NOK</strong></div>
+        <button type="button" class="checkout-button" routerLink="/checkout" [queryParams]="fulfilmentQueryParams" [disabled]="!cart.items.length">Proceed to checkout</button>
+      </div>
+    </aside>
+  </div>
+  <a class="mobile-view-cart" routerLink="/cart" [queryParams]="fulfilmentQueryParams" *ngIf="cart.items.length" aria-label="View cart">
+    <span class="mobile-cart-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg></span>
+    <span class="mobile-cart-summary"><small>{{ cart.itemCount }} {{ cart.itemCount === 1 ? 'item' : 'items' }} · Total</small><strong>{{ cart.total }} NOK</strong></span>
+    <span class="mobile-checkout">View Cart <i aria-hidden="true">→</i></span>
+  </a>
+
+  <div class="product-modal-backdrop" *ngIf="selectedItem as item" (click)="closeItem()">
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" (click)="$event.stopPropagation()">
+      <button type="button" class="product-modal-close" (click)="closeItem()" aria-label="Close product details">×</button>
+      <div class="product-modal-image" aria-hidden="true">{{ item.image }}</div>
+      <div class="product-modal-details">
+        <div class="product-modal-scroll">
+          <h2 id="product-modal-title">{{ item.name }}</h2>
+          <strong class="product-modal-price">from {{ item.price }} NOK</strong>
+          <p class="product-modal-description">{{ item.description }}</p>
+
+          <section class="option-section required-options" [class.is-selected]="selectedVariation">
+            <button type="button" class="variation-toggle" (click)="showVariations = !showVariations" [attr.aria-expanded]="showVariations">
+              <span class="variation-heading">
+                <span class="option-heading"><strong>Variation</strong><em *ngIf="!selectedVariation">Required</em></span>
+                <span class="selected-variation-summary" *ngIf="selectedVariation">
+                  <span class="selection-check" aria-hidden="true">✓</span>
+                  <strong>{{ selectedVariation }}</strong>
+                  <span>selected</span>
+                </span>
+              </span>
+              <span class="variation-selection">
+                <i aria-hidden="true">{{ showVariations ? '−' : '+' }}</i>
+              </span>
+            </button>
+            <div class="variation-options" [class.open]="showVariations" [attr.aria-hidden]="!showVariations">
+              <label *ngFor="let variation of variations" [class.chosen]="selectedVariation === variation.name">
+                <span>{{ variation.name }}</span>
+                <small>{{ variationPrice(variation.name) }} NOK</small>
+                <input type="radio" name="variation" [value]="variation.name" [checked]="selectedVariation === variation.name" (change)="selectVariation(variation.name)" />
+              </label>
+            </div>
+          </section>
+
+          <section class="option-section without-section" [class.open]="showWithout">
+            <button type="button" class="option-toggle" (click)="showWithout = !showWithout" [attr.aria-expanded]="showWithout">
+              <span class="option-heading"><strong>Uten</strong><em class="optional-badge">Optional</em></span>
+              <span aria-hidden="true">{{ showWithout ? '−' : '+' }}</span>
+            </button>
+            <div class="without-options" [class.open]="showWithout" [attr.aria-hidden]="!showWithout">
+              <label *ngFor="let option of withoutOptions" [class.chosen]="selectedWithout.includes(option)">
+                <input type="checkbox" [checked]="selectedWithout.includes(option)" (change)="toggleWithout(option)" />
+                <span>Uten {{ option }}</span>
+                <small>0.00 kr</small>
+              </label>
+            </div>
+          </section>
+
+          <section class="option-section toppings-section" [class.open]="showToppings">
+            <button type="button" class="option-toggle" (click)="showToppings = !showToppings" [attr.aria-expanded]="showToppings">
+              <span class="option-heading"><strong>Extra Topping</strong><em class="optional-badge">Optional</em></span>
+              <span aria-hidden="true">{{ showToppings ? '−' : '+' }}</span>
+            </button>
+            <div class="topping-options" [class.open]="showToppings" [attr.aria-hidden]="!showToppings">
+              <label *ngFor="let option of toppingOptions" [class.chosen]="toppingQuantities[option]">
+                <input type="checkbox" [checked]="toppingQuantities[option]" (change)="toggleTopping(option)" />
+                <span>{{ option }}</span>
+                <small>{{ toppingPrice | number:'1.2-2' }} kr</small>
+                <span class="topping-quantity" *ngIf="toppingQuantities[option]" (click)="$event.preventDefault(); $event.stopPropagation()">
+                  <button type="button" class="decrease" (click)="changeToppingQuantity(option, -1)" [attr.aria-label]="'Decrease ' + option">−</button>
+                  <strong>{{ toppingQuantities[option] }}</strong>
+                  <button type="button" class="increase" (click)="changeToppingQuantity(option, 1)" [attr.aria-label]="'Increase ' + option">+</button>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="instructions-section">
+            <strong>Instructions</strong>
+            <textarea rows="3" maxlength="180" placeholder="Any special requests?" [(ngModel)]="specialInstructions"></textarea>
+          </section>
+        </div>
+        <footer class="product-modal-footer">
+          <div class="modal-quantity"><button type="button" (click)="modalQuantity = modalQuantity > 1 ? modalQuantity - 1 : 1">−</button><span>{{ modalQuantity }}</span><button type="button" (click)="modalQuantity = modalQuantity + 1">+</button></div>
+          <button type="button" class="modal-add-cart" [disabled]="!selectedVariation" (click)="addConfiguredItem()"><span>{{ configuredUnitPrice * modalQuantity }} NOK</span><strong>{{ selectedVariation ? 'Add to Cart' : 'Select a variation' }}</strong></button>
+        </footer>
+      </div>
+    </section>
+  </div>
+</section>

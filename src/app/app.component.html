@@ -1,0 +1,6 @@
+<app-header [offer]="showCheckoutOffer ? restaurantOffer : null"></app-header>
+<app-restaurant-info *ngIf="showRestaurantInfo"></app-restaurant-info>
+<div class="main-content">
+  <router-outlet></router-outlet>
+</div>
+<!-- <app-footer></app-footer> -->

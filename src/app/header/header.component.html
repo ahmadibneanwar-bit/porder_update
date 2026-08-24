@@ -1,0 +1,325 @@
+<header class="site-header">
+  <div class="offer-bar" *ngIf="offer as activeOffer" role="region" aria-label="Restaurant offer">
+    <div class="offer-bar-inner">
+      <span class="offer-description">{{ activeOffer.description }}:</span>
+      <button
+        type="button"
+        class="offer-code"
+        [class.copied]="copiedOfferCode"
+        (click)="copyOfferCode(activeOffer.code)"
+        [attr.aria-label]="'Copy coupon code ' + activeOffer.code"
+      >
+        <span class="offer-code-value">{{ activeOffer.code }}</span>
+        <span class="offer-code-divider" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="8" y="8" width="11" height="11" rx="2"></rect>
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
+        </svg>
+        <span class="copy-label">{{ copiedOfferCode ? 'Copied!' : 'Copy' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="header-inner">
+    <div class="header-brand-group">
+      <button class="desktop-dots-button" type="button" (click)="togglePanel('menu')" [attr.aria-expanded]="activePanel === 'menu'" aria-controls="mobile-navigation" aria-label="Open navigation menu"><span></span><span></span><span></span></button>
+      <button class="brand" type="button" (click)="refreshHome()" aria-label="Finora home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" role="img">
+            <path d="M21 3 5 12v18l16 9 16-9V12L21 3Z"></path>
+            <path d="M14 27V14h15M14 20h11"></path>
+          </svg>
+        </span>
+        <span class="brand-name">finora</span>
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <div class="action-wrap time-wrap">
+        <button
+          class="time-standard"
+          type="button"
+          (click)="togglePanel('time')"
+          [attr.aria-expanded]="activePanel === 'time'"
+          aria-label="Choose standard delivery time"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3.5 2"></path>
+          </svg>
+          <span>Time Standard ({{ confirmedTimeSlot }})</span>
+          <svg class="chevron time-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 9 5 5 5-5"></path>
+          </svg>
+        </button>
+
+        <div
+          class="time-dropdown"
+          *ngIf="activePanel === 'time' || isTimeClosing"
+          [class.is-closing]="isTimeClosing"
+        >
+          <section class="time-modal" role="dialog" aria-labelledby="time-title">
+            <h2 id="time-title">Select a date and time</h2>
+
+            <div class="date-tabs" role="tablist" aria-label="Delivery date">
+              <button
+                type="button"
+                role="tab"
+                *ngFor="let day of deliveryDays; let index = index"
+                [class.active]="selectedDayIndex === index"
+                [attr.aria-selected]="selectedDayIndex === index"
+                (click)="selectDeliveryDay(index)"
+              >
+                {{ day.label }}
+              </button>
+            </div>
+
+            <div class="time-list" role="radiogroup" aria-label="Available delivery times">
+              <button
+                type="button"
+                role="radio"
+                *ngFor="let slot of timeSlots"
+                [class.selected]="selectedTimeSlot === slot"
+                [attr.aria-checked]="selectedTimeSlot === slot"
+                (click)="selectedTimeSlot = slot"
+              >
+                {{ slot }}
+              </button>
+            </div>
+
+            <div class="time-confirm-wrap">
+              <button type="button" class="time-confirm" (click)="confirmDeliveryTime()">Confirm</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <span class="time-location-divider" aria-hidden="true"></span>
+
+      <div class="action-wrap location-wrap">
+        <button
+          class="header-action location-action"
+          type="button"
+          (click)="togglePanel('location')"
+          [attr.aria-expanded]="activePanel === 'location'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+          <span class="action-copy">
+            <strong>{{ selectedLocation }}</strong>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 9 5 5 5-5"></path>
+          </svg>
+        </button>
+
+        <div
+          class="location-dropdown"
+          *ngIf="activePanel === 'location' || isLocationClosing"
+          [class.is-closing]="isLocationClosing"
+        >
+          <section class="location-modal" role="dialog" aria-labelledby="location-title">
+            <h2 id="location-title" class="sr-only">Choose your location</h2>
+
+            <div class="location-search-row">
+              <div class="location-search-field">
+                <label for="location-search">Enter your address</label>
+                <div class="location-input-line">
+                  <input
+                    id="location-search"
+                    type="search"
+                    placeholder="Street, Postal Code"
+                    autocomplete="postal-code"
+                    [value]="locationSearch"
+                    (input)="locationSearch = $any($event.target).value; locationStatus = ''"
+                    (keydown.enter)="searchLocation()"
+                  />
+                  <button type="button" class="locate-button" (click)="locateMe()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="7"></circle>
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+                    </svg>
+                    <span>Locate me</span>
+                  </button>
+                </div>
+
+                <div class="location-results" *ngIf="filteredLocations.length">
+                  <button type="button" *ngFor="let location of filteredLocations" (click)="chooseLocation(location)">
+                    {{ location }}
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="location-submit" (click)="searchLocation()" aria-label="Use this location">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <p class="location-status" *ngIf="locationStatus">{{ locationStatus }}</p>
+
+            <h3>Popular locations</h3>
+            <div class="popular-locations">
+              <button type="button" *ngFor="let location of popularLocations" (click)="chooseLocation(location)">
+                {{ location }}
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <span class="header-divider" aria-hidden="true"></span>
+
+      <button
+        class="mobile-menu-button"
+        type="button"
+        (click)="togglePanel('menu')"
+        [attr.aria-expanded]="activePanel === 'menu'"
+        aria-controls="mobile-navigation"
+        aria-label="Open navigation menu"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+
+      <div class="action-wrap cart-wrap">
+        <button
+          class="icon-button cart-button"
+          type="button"
+          (click)="handleCartClick()"
+          [attr.aria-expanded]="activePanel === 'cart'"
+          aria-label="Shopping cart"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 9 2 11h10l2-11H5Z"></path>
+            <path d="m8 9 4-6 4 6M9 13v3M12 13v3M15 13v3"></path>
+          </svg>
+          <span class="cart-count">{{ cart.itemCount }}</span>
+        </button>
+        <div
+          class="drawer-backdrop"
+          *ngIf="activePanel === 'cart' || isCartClosing"
+          [class.is-closing]="isCartClosing"
+          (click)="closeCart()"
+        >
+          <aside
+            class="cart-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-title"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="drawer-heading">
+              <div>
+                <small>Your order</small>
+                <h2 id="cart-title">Shopping cart</h2>
+              </div>
+              <button type="button" class="drawer-close" (click)="closePanel()" aria-label="Close cart">×</button>
+            </div>
+
+            <div class="empty-cart" *ngIf="!cart.items.length">
+              <span class="empty-cart-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H7"></path>
+                  <circle cx="10" cy="20" r="1"></circle>
+                  <circle cx="18" cy="20" r="1"></circle>
+                </svg>
+              </span>
+              <strong>Your cart is empty</strong>
+              <p>Add something delicious to get started.</p>
+              <button type="button" class="primary-button" routerLink="/menu" (click)="closePanel()">View menu</button>
+            </div>
+
+            <div class="drawer-cart-content" *ngIf="cart.items.length">
+              <div class="drawer-cart-lines">
+                <article class="drawer-cart-line" *ngFor="let line of cart.items">
+                  <div class="drawer-item-thumb" aria-hidden="true">{{ line.image }}</div>
+                  <div class="drawer-line-copy">
+                    <strong>{{ line.name }}</strong>
+                    <small>{{ line.description }}</small>
+                    <div class="drawer-instruction" *ngIf="line.instructions">
+                      <small *ngIf="line.instructions"><strong>Instruction:</strong> {{ line.instructions }}</small>
+                    </div>
+                    <span>{{ line.price * line.quantity }} NOK</span>
+                  </div>
+                  <div class="drawer-quantity">
+                    <button type="button" (click)="cart.decrease(line.id)" [attr.aria-label]="line.quantity === 1 ? 'Remove ' + line.name : 'Decrease ' + line.name + ' quantity'">
+                      <svg *ngIf="line.quantity === 1; else drawerMinusIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
+                      <ng-template #drawerMinusIcon><span aria-hidden="true">−</span></ng-template>
+                    </button>
+                    <span>{{ line.quantity }}</span>
+                    <button type="button" (click)="cart.add(line)" [attr.aria-label]="'Add one ' + line.name">+</button>
+                  </div>
+                </article>
+              </div>
+              <div class="drawer-cart-total"><span>Total</span><strong>{{ cart.total }} NOK</strong></div>
+              <button type="button" class="drawer-checkout" routerLink="/checkout" [disabled]="!cart.items.length" (click)="closePanel()">Proceed to checkout</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="action-wrap language-wrap">
+        <button
+          class="language-button"
+          type="button"
+          (click)="togglePanel('language')"
+          [attr.aria-expanded]="activePanel === 'language'"
+          aria-label="Choose language"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+          <span>{{ selectedLanguage }}</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 9 5 5 5-5"></path>
+          </svg>
+        </button>
+        <div class="header-popover language-popover" *ngIf="activePanel === 'language'">
+          <button
+            type="button"
+            *ngFor="let language of languages"
+            [class.selected]="selectedLanguage === language.code"
+            (click)="chooseLanguage(language.code)"
+          >
+            <span>{{ language.label }}</span>
+            <strong>{{ language.code }}</strong>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<div
+  class="mobile-menu-backdrop"
+  *ngIf="activePanel === 'menu'"
+  (click)="closePanel()"
+>
+  <aside
+    id="mobile-navigation"
+    class="mobile-menu-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="mobile-menu-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="mobile-menu-heading">
+      <h2 id="mobile-menu-title">Menu</h2>
+      <button type="button" (click)="closePanel()" aria-label="Close navigation menu">×</button>
+    </div>
+    <nav aria-label="Mobile navigation">
+      <a routerLink="/menu" (click)="closePanel()">Home</a>
+      <a routerLink="/menu" fragment="menu" (click)="closePanel()">Menu</a>
+      <a routerLink="/privacy-policy" (click)="closePanel()">Privacy Policy</a>
+      <a routerLink="/terms-and-conditions" (click)="closePanel()">Terms and Conditions</a>
+    </nav>
+  </aside>
+</div>

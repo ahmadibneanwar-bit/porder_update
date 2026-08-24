@@ -1,0 +1,22 @@
+<main class="mobile-cart-page">
+  <div class="mobile-cart-heading"><a routerLink="/menu" [queryParams]="fulfilmentQueryParams" aria-label="Back to menu">‹</a><h1>Your cart</h1><span></span></div>
+  <section class="mobile-cart-panel">
+    <div class="fulfilment-tabs" role="group" aria-label="Order type">
+      <button type="button" [class.active]="fulfilment === 'delivery'" (click)="selectFulfilment('delivery')"><strong>Delivery</strong></button>
+      <button type="button" [class.active]="fulfilment === 'pickup'" (click)="selectFulfilment('pickup')"><strong>Pick-up</strong></button>
+      <button type="button" [class.active]="fulfilment === 'table-booking'" (click)="selectFulfilment('table-booking')"><strong>Table Booking</strong></button>
+    </div>
+    <div class="cart-empty" *ngIf="!cart.items.length"><div class="empty-icon" aria-hidden="true">🛍️</div><strong>Hungry?</strong><p>You haven't added anything to your cart!</p><a routerLink="/menu" class="continue-shopping">Browse menu</a></div>
+    <div class="cart-lines" *ngIf="cart.items.length">
+      <h3>Your items</h3>
+      <article *ngFor="let line of cart.items" class="cart-line">
+        <div class="cart-line-main"><div class="cart-item-thumb" aria-hidden="true">{{ line.image }}</div><div class="cart-item-copy"><strong>{{ line.name }}</strong><span>{{ line.description }}</span></div></div>
+        <div class="cart-line-actions"><strong>{{ line.price * line.quantity }} NOK</strong><div class="quantity-control">
+          <button type="button" (click)="cart.decrease(line.id)" [attr.aria-label]="line.quantity === 1 ? 'Remove ' + line.name : 'Decrease ' + line.name + ' quantity'"><svg *ngIf="line.quantity === 1; else mobileMinus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg><ng-template #mobileMinus><span aria-hidden="true">−</span></ng-template></button>
+          <span>{{ line.quantity }}</span><button type="button" (click)="cart.add(line)" [attr.aria-label]="'Add one ' + line.name">+</button>
+        </div></div>
+      </article>
+    </div>
+    <div class="cart-footer"><div class="cart-total"><span>Total <small>(incl. VAT)</small></span><strong>{{ cart.total }} NOK</strong></div><button type="button" class="checkout-button" routerLink="/checkout" [queryParams]="fulfilmentQueryParams" [disabled]="!cart.items.length">Proceed to checkout</button></div>
+  </section>
+</main>

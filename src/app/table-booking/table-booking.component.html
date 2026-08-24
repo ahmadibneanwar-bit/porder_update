@@ -1,0 +1,106 @@
+<section class="booking-page">
+  <div class="fulfilment-toolbar">
+    <nav class="fulfilment-navigation" aria-label="Order type">
+      <button type="button" (click)="goToMenu('delivery')"><strong>Delivery</strong></button>
+      <button type="button" (click)="goToMenu('pickup')"><strong>Pick-up</strong></button>
+      <button type="button" class="active" aria-current="page"><strong>Table Booking</strong></button>
+    </nav>
+  </div>
+
+  <main class="booking-content">
+    <div class="booking-intro">
+      <span class="eyebrow">Dine with us</span>
+      <h1>Book your table</h1>
+      <p>Choose a date, time and party size. We look forward to welcoming you.</p>
+    </div>
+    <form class="booking-form" #bookingForm="ngForm" (ngSubmit)="reserveTable()">
+      <label class="full-field">
+        <span>Name <em>*</em></span>
+        <input type="text" name="name" autocomplete="name" placeholder="Enter your full name" [(ngModel)]="name" required />
+      </label>
+
+      <div class="field-group">
+        <label for="mobile-number">Mobile Number <em>*</em></label>
+        <span class="phone-input">
+          <button type="button" class="country-code-button" (click)="toggleCountrySelector()" [attr.aria-expanded]="countrySelectorOpen" aria-label="Choose country code"><img [src]="flagUrl(selectedCountry.flag)" [alt]="selectedCountry.name + ' flag'" width="24" height="18" /><strong>{{ countryCode }}</strong></button>
+          <input id="mobile-number" type="tel" name="mobileNumber" autocomplete="tel-national" placeholder="Mobile number without country code" [(ngModel)]="mobileNumber" #mobileField="ngModel" required [pattern]="countryCode === '+47' ? '[0-9]{8}' : '[0-9 ]{7,15}'" [attr.maxlength]="countryCode === '+47' ? 8 : 15" inputmode="numeric" />
+          <div class="country-selector" *ngIf="countrySelectorOpen">
+            <div class="country-search">
+              <span aria-hidden="true"></span>
+              <input type="search" name="countrySearch" placeholder="Search country or code" [(ngModel)]="countrySearch" autocomplete="off" />
+            </div>
+            <div class="country-list">
+              <button *ngFor="let country of filteredCountries" type="button" [class.selected]="country.code === countryCode && country.name === selectedCountry.name" (click)="selectCountry(country.code)">
+                <span class="country-flag"><img [src]="flagUrl(country.flag)" [alt]="country.name + ' flag'" width="24" height="18" /></span>
+                <strong>{{ country.name }}</strong>
+                <span>{{ country.code }}</span>
+              </button>
+              <p *ngIf="!filteredCountries.length">No countries found</p>
+            </div>
+          </div>
+        </span>
+        <small class="booking-field-error" *ngIf="mobileField.touched && mobileField.errors?.['required']">Mobile number is required.</small>
+        <small class="booking-field-error" *ngIf="mobileField.touched && mobileField.errors?.['pattern']">{{ countryCode === '+47' ? 'Mobile number must contain exactly 8 digits.' : 'Enter a valid 7–15 digit mobile number.' }}</small>
+      </div>
+
+      <label>
+        <span>Email <em>*</em></span>
+        <input type="email" name="email" autocomplete="email" placeholder="Enter your email address" [(ngModel)]="email" required email />
+      </label>
+
+      <label class="full-field">
+        <span>Number of Persons <em>*</em></span>
+        <input type="number" name="numberOfPersons" min="1" step="1" [(ngModel)]="numberOfPersons" required />
+      </label>
+
+      <section class="booking-calendar full-field" aria-label="Select a booking date">
+        <header class="calendar-header">
+          <button type="button" class="month-button previous" [disabled]="!canViewPreviousMonth" (click)="changeMonth(-1)" aria-label="Previous month">‹</button>
+          <div><h2>{{ monthLabel }}</h2><p>Select a date to book a slot</p></div>
+          <button type="button" class="month-button next" (click)="changeMonth(1)" aria-label="Next month">›</button>
+        </header>
+        <div class="calendar-grid weekday-row" aria-hidden="true">
+          <span *ngFor="let weekDay of weekDays">{{ weekDay }}</span>
+        </div>
+        <div class="calendar-grid date-grid">
+          <ng-container *ngFor="let date of calendarDays">
+            <span class="empty-date" *ngIf="!date"></span>
+            <button
+              *ngIf="date"
+              type="button"
+              [disabled]="isPastDate(date)"
+              [class.selected]="isSelectedDate(date)"
+              [attr.aria-pressed]="isSelectedDate(date)"
+              (pointerup)="selectDate(date)"
+              (click)="selectDate(date)"
+            >{{ date.getDate() }}</button>
+          </ng-container>
+        </div>
+      </section>
+
+      <fieldset class="time-slot-section full-field" *ngIf="bookingDate">
+        <legend>Available Time Slots <em>*</em></legend>
+        <div class="time-slots">
+          <button *ngFor="let slot of timeSlots" type="button" [class.selected]="selectedTime === slot" (click)="selectedTime = slot; reservationSubmitted = false">{{ slot }}</button>
+        </div>
+      </fieldset>
+
+      <label class="full-field">
+        <span>Comments</span>
+        <textarea name="comments" rows="4" maxlength="500" placeholder="Add special requests or notes (optional)" [(ngModel)]="comments"></textarea>
+      </label>
+
+      <div class="reservation-success full-field" *ngIf="reservationSubmitted" role="status">
+        <span aria-hidden="true">✓</span>
+        Your table request has been prepared for {{ bookingDate }} at {{ selectedTime }}.
+      </div>
+
+      <button class="reserve-button" type="submit" [disabled]="bookingForm.invalid || !selectedTime || reservationLoading">Reserve Now</button>
+    </form>
+  </main>
+</section>
+
+<div class="page-loading-overlay" *ngIf="reservationLoading" role="status" aria-live="polite">
+  <span class="page-loading-spinner" aria-hidden="true"></span>
+  <strong>Confirming your table booking…</strong>
+</div>
